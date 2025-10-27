@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Forecasting</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(6px);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      font-size: 22px;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .login-btn, .logout-btn {
+      background: white;
+      color: #007bff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .login-btn:hover, .logout-btn:hover {
+      background: #007bff;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    /* ---------- MAIN BOX ---------- */
+    .container {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .box {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      padding: 25px 35px;
+      border-radius: 20px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      color: white;
+      transition: all 0.4s;
+    }
+
+    .box:hover {
+      transform: translateY(-4px);
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+    }
+
+    input {
+      width: 80%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    button {
+      padding: 8px 12px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .result {
+      margin-top: 15px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 12px;
+      transition: 0.3s;
+    }
+
+    .result img {
+      width: 90px;
+      height: 90px;
+      filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.3));
+    }
+
+    footer {
+      text-align: center;
+      color: white;
+      padding: 12px;
+      font-size: 14px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    @media (max-width: 480px) {
+      .box { width: 85%; }
+      header h1 { font-size: 18px; }
+    }
+
+    /* hide sections by default */
+    #weatherBox, #logoutBtn {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌤️ Weather Forecasting</h1>
+    <button class="login-btn" id="loginBtn">Sign In</button>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </header>
+
+  <div class="container">
+
+    <!-- ---------- LOGIN BOX ---------- -->
+    <div class="box" id="loginBox">
+      <h2>Login or Sign Up</h2>
+      <input type="text" id="username" placeholder="Enter Username"><br>
+      <input type="password" id="password" placeholder="Enter Password"><br>
+      <button onclick="login()">Login</button>
+      <p style="margin-top:10px;">No account? <a href="#" onclick="signup()">Sign Up</a></p>
+    </div>
+
+    <!-- ---------- WEATHER BOX ---------- -->
+    <div class="box" id="weatherBox">
+      <h2>Check City Weather</h2>
+      <div class="search-box">
+        <input type="text" id="city" placeholder="Enter city name">
+        <button onclick="getWeather()">Search</button>
+      </div>
+      <div class="result" id="result">
+        <p>Enter a city name above 👆</p>
+      </div>
+    </div>
+
+  </div>
+
+  <footer> Weather Forecasting</footer>
+
+  <script>
+    // --- Simple local user authentication using localStorage (no backend) ---
+    function signup() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+
+      if (!user || !pass) {
+        alert("Please fill both fields!");
+        return;
+      }
+
+      localStorage.setItem("user", user);
+      localStorage.setItem("pass", pass);
+      alert("Account created successfully! Now login.");
+    }
+
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      const savedUser = localStorage.getItem("user");
+      const savedPass = localStorage.getItem("pass");
+
+      if (user === savedUser && pass === savedPass) {
+        alert("Login successful!");
+        showWeatherBox();
+      } else {
+        alert("Incorrect username or password!");
+      }
+    }
+
+    function logout() {
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("weatherBox").style.display = "none";
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("loginBtn").style.display = "block";
+    }
+
+    function showWeatherBox() {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("weatherBox").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "block";
+      document.getElementById("loginBtn").style.display = "none";
+    }
+
+    // --- Weather Fetch Function ---
+    async function getWeather() {
+      const city = document.getElementById("city").value.trim();
+      const resultDiv = document.getElementById("result");
+      const apiKey = "3aac3bcdb96875ae264663d50776b68b"; // Replace with your OpenWeatherMap API key
+
+      if (!city) {
+        resultDiv.innerHTML = "<p>Please enter a city name!</p>";
+        return;
+      }
+
+      resultDiv.innerHTML = "<p>Loading...</p>";
+
+      try {
+        const res = await fetch(
+          `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`
+        );
+        const data = await res.json();
+
+        if (data.cod != "200") {
+          resultDiv.innerHTML = `<p>❌ City not found!</p>`;
+          return;
+        }
+
+        // Get next 7 days forecast (every 8th item = one day)
+        let forecastHTML = `<h3>${data.city.name}, ${data.city.country}</h3>`;
+        for (let i = 0; i < data.list.length; i += 8) {
+          const day = data.list[i];
+          const date = new Date(day.dt_txt).toLocaleDateString();
+          forecastHTML += `
+            <div style="margin:10px 0; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:5px;">
+              <h4>${date}</h4>
+              <img src="https://openweathermap.org/img/wn/${day.weather[0].icon}.png" alt="">
+              <p>${day.main.temp}°C - ${day.weather[0].description}</p>
+            </div>
+          `;
+        }
+
+        resultDiv.innerHTML = forecastHTML;
+
+      } catch (error) {
+        resultDiv.innerHTML = "<p>⚠️ Error fetching weather!</p>";
+      }
+    }
+  </script>
+</body>
+</html>
