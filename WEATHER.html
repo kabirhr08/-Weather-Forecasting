@@ -21,7 +21,7 @@
       flex-direction: column;
     }
 
-    /* ---------- HEADER ---------- */
+    /* HEADER */
     header {
       background: rgba(0, 0, 0, 0.2);
       backdrop-filter: blur(6px);
@@ -56,7 +56,7 @@
       transform: scale(1.05);
     }
 
-    /* ---------- MAIN BOX ---------- */
+    /*MAIN BOX*/
     .container {
       flex-grow: 1;
       display: flex;
@@ -155,7 +155,7 @@
 
   <div class="container">
 
-    <!-- ---------- LOGIN BOX ---------- -->
+    <!--LOGIN BOX-->
     <div class="box" id="loginBox">
       <h2>Login or Sign Up</h2>
       <input type="text" id="username" placeholder="Enter Username"><br>
@@ -164,7 +164,7 @@
       <p style="margin-top:10px;">No account? <a href="#" onclick="signup()">Sign Up</a></p>
     </div>
 
-    <!-- ---------- WEATHER BOX ---------- -->
+    <!--WEATHER BOX-->
     <div class="box" id="weatherBox">
       <h2>Check City Weather</h2>
       <div class="search-box">
@@ -181,7 +181,7 @@
   <footer> Weather Forecasting</footer>
 
   <script>
-    // --- Simple local user authentication using localStorage (no backend) ---
+    //simple local user authentication using localStorage (no backend)
     function signup() {
       const user = document.getElementById("username").value;
       const pass = document.getElementById("password").value;
@@ -224,11 +224,11 @@
       document.getElementById("loginBtn").style.display = "none";
     }
 
-    // --- Weather Fetch Function ---
+    //Weather Fetch Function
     async function getWeather() {
       const city = document.getElementById("city").value.trim();
       const resultDiv = document.getElementById("result");
-      const apiKey = "3aac3bcdb96875ae264663d50776b68b"; // Replace with your OpenWeatherMap API key
+      const apiKey = "3aac3bcdb96875ae264663d50776b68b"; // replace with your openweatherapp API key
 
       if (!city) {
         resultDiv.innerHTML = "<p>Please enter a city name!</p>";
@@ -248,7 +248,7 @@
           return;
         }
 
-        // Get next 7 days forecast (every 8th item = one day)
+        // get next 7 days forecast (every 8th item = one day)
         let forecastHTML = `<h3>${data.city.name}, ${data.city.country}</h3>`;
         for (let i = 0; i < data.list.length; i += 8) {
           const day = data.list[i];
@@ -271,3 +271,4 @@
   </script>
 </body>
 </html>
+
